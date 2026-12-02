@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 
 const getHuggingFaceResponse = async (message) => {
@@ -8,7 +9,7 @@ const getHuggingFaceResponse = async (message) => {
       Authorization: `Bearer ${process.env.HF_API_KEY}`,
     },
     body: JSON.stringify({
-      model: "Qwen/Qwen2.5-7B-Instruct",
+      model: process.env.HF_MODEL || "Qwen/Qwen2.5-7B-Instruct-1M:fastest",
       messages: [
         {
           role: "user",
@@ -27,15 +28,32 @@ const getHuggingFaceResponse = async (message) => {
 
     const data = await response.json();
 
-    console.log("HF RESPONSE:", JSON.stringify(data, null, 2));
-
     if (!response.ok) {
-      throw new Error(data.error || JSON.stringify(data));
+      console.error("HF RESPONSE:", JSON.stringify(data, null, 2));
+
+      const errorMessage =
+        data.error?.message ||
+        data.error ||
+        data.message ||
+        "Hugging Face API request failed";
+
+      throw new Error(
+        typeof errorMessage === "string"
+          ? errorMessage
+          : JSON.stringify(errorMessage)
+      );
     }
 
-    return data.choices?.[0]?.message?.content;
+    const reply = data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error("Hugging Face returned an empty response");
+    }
+
+    return reply;
+
   } catch (err) {
-    console.error("HF ERROR:", err);
+    console.error("HF ERROR:", err.message);
     throw err;
   }
 };
