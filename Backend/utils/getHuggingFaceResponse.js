@@ -9,7 +9,7 @@ const getHuggingFaceResponse = async (message) => {
       Authorization: `Bearer ${process.env.HF_API_KEY}`,
     },
     body: JSON.stringify({
-      model: process.env.HF_MODEL || "Qwen/Qwen2.5-7B-Instruct-1M:fastest",
+      model: process.env.HF_MODEL || "openai/gpt-oss-20b",
       messages: [
         {
           role: "user",
